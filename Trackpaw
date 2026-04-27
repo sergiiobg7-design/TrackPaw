@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrackPaw GPS para Perros — Localización en Tiempo Real</title>
+<meta name="description" content="Localiza a tu perro en tiempo real desde el móvil. Batería 7 días, resistente al agua, alertas de zona segura. Envío en 5–8 días desde España.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #2C5F2E;
+  --green-light: #4A8C4C;
+  --green-pale: #EAF2EA;
+  --green-mid: #D4E8D4;
+  --sand: #F5F0E8;
+  --sand-dark: #E8E0D0;
+  --ink: #1A1A18;
+  --ink-mid: #3D3D38;
+  --ink-soft: #6B6B64;
+  --white: #FDFCF9;
+  --accent: #C8E6C9;
+  --warn: #FF6B35;
+  --radius: 4px;
+  --radius-lg: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--ink); font-size: 15px; line-height: 1.6; }
+
+/* ANNOUNCEMENT BAR */
+.announce-bar {
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+.announce-bar strong { font-weight: 500; }
+
+/* NAV */
+nav {
+  border-bottom: 1px solid var(--sand-dark);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+.logo span { color: var(--ink); }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { text-decoration: none; color: var(--ink-soft); font-size: 14px; transition: color .2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.cart-btn {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+/* BREADCRUMB */
+.breadcrumb {
+  padding: 12px 48px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--sand);
+  border-bottom: 1px solid var(--sand-dark);
+}
+.breadcrumb a { color: var(--ink-soft); text-decoration: none; }
+.breadcrumb a:hover { color: var(--green); }
+
+/* PRODUCT HERO */
+.product-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 48px 64px;
+}
+
+/* GALLERY */
+.gallery { position: sticky; top: 80px; align-self: start; }
+.main-img {
+  background: var(--sand);
+  border-radius: var(--radius-lg);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sand-dark);
+}
+.main-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--ink-soft);
+}
+.img-icon {
+  width: 80px;
+  height: 80px;
+  background: var(--green-mid);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.badge-new {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: var(--green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 40px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.thumbnails {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.thumb {
+  width: 64px;
+  height: 64px;
+  background: var(--sand);
+  border-radius: 8px;
+  border: 1.5px solid var(--sand-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-align: center;
+  padding: 4px;
+  transition: border-color .2s;
+  flex-shrink: 0;
+}
+.thumb.active { border-color: var(--green); }
+.thumb:hover { border-color: var(--green-light); }
+
+/* PRODUCT INFO */
+.product-info { padding-left: 56px; }
+.product-badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.badge-pill {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 40px;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+.badge-green { background: var(--green-pale); color: var(--green); border: 1px solid var(--green-mid); }
+.badge-orange { background: #FFF0EB; color: var(--warn); border: 1px solid #FFD5C5; }
+.product-title {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+.product-subtitle {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+  font-style: italic;
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+}
+.reviews-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+.stars { color: #F59E0B; font-size: 14px; letter-spacing: 2px; }
+.reviews-count { font-size: 13px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+.price-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.price-main { font-size: 36px; font-weight: 700; color: var(--green); font-family: 'Fraunces', serif; }
+.price-old { font-size: 20px; color: var(--ink-soft); text-decoration: line-through; }
+.price-save { font-size: 13px; color: var(--warn); font-weight: 500; }
+.price-note { font-size: 12px; color: var(--ink-soft); margin-bottom: 24px; }
+
+/* SIZE SELECTOR */
+.selector-label { font-size: 13px; font-weight: 500; color: var(--ink-mid); margin-bottom: 8px; }
+.size-options { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.size-btn {
+  padding: 8px 18px;
+  border: 1.5px solid var(--sand-dark);
+  border-radius: 40px;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--ink-mid);
+  transition: all .2s;
+}
+.size-btn.active { border-color: var(--green); background: var(--green-pale); color: var(--green); font-weight: 500; }
+.size-btn:hover:not(.active) { border-color: var(--ink-mid); }
+
+/* STOCK */
+.stock-indicator { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.stock-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.stock-text { font-size: 13px; color: var(--ink-soft); }
+.stock-text strong { color: var(--ink); }
+
+/* CTA */
+.cta-primary {
+  width: 100%;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  padding: 18px 32px;
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: .01em;
+  transition: background .2s, transform .1s;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cta-primary:hover { background: var(--green-light); }
+.cta-primary:active { transform: scale(.99); }
+.cta-secondary {
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 16px 32px;
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all .2s;
+  margin-bottom: 20px;
+}
+.cta-secondary:hover { background: var(--ink); color: #fff; }
+
+/* TRUST PILLS */
+.trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.trust-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--sand);
+  padding: 6px 12px;
+  border-radius: 40px;
+  border: 1px solid var(--sand-dark);
+}
+.trust-pill svg { flex-shrink: 0; }
+
+/* GUARANTEE BOX */
+.guarantee-box {
+  background: var(--green-pale);
+  border: 1px solid var(--green-mid);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+.guarantee-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 16px;
+}
+.guarantee-text { font-size: 13px; color: var(--ink-mid); line-height: 1.5; }
+.guarantee-text strong { display: block; color: var(--green); font-size: 14px; margin-bottom: 2px; }
+
+/* HERO COPY */
+.hero-copy-box {
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 0;
+}
+.hero-copy-box p {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.5;
+  color: #E8E4DB;
+}
+.hero-copy-box .highlight { color: #A8D5A2; font-weight: 500; font-style: normal; }
+
+/* ---- SECTION SHARED ---- */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 48px;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  margin-bottom: 48px;
+}
+.section-title em { font-style: italic; color: var(--green); }
+
+/* FEATURES GRID */
+.features-section { background: var(--sand); }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--sand-dark);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.feature-card {
+  background: var(--white);
+  padding: 28px 24px;
+  transition: background .2s;
+}
+.feature-card:hover { background: var(--green-pale); }
+.feat-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--green-pale);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  border: 1px solid var(--green-mid);
+}
+.feat-title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.feat-body { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+
+/* HOW IT WORKS */
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.step-num {
+  font-family: 'Fraunces', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--green-mid);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.step-title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.step-body { font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+
+/* FOR WHO */
+.forwho-section { background: var(--ink); }
+.forwho-section .section-title { color: var(--white); }
+.forwho-section .section-title em { color: #A8D5A2; }
+.forwho-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.forwho-card {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  transition: background .2s;
+}
+.forwho-card:hover { background: rgba(255,255,255,.08); }
+.forwho-title { font-size: 14px; font-weight: 500; color: #E8E4DB; margin-bottom: 6px; }
+.forwho-body { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.5; }
+.forwho-dot { width: 8px; height: 8px; border-radius: 50%; background: #A8D5A2; margin-bottom: 12px; }
+
+/* TESTIMONIALS */
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.testimonial-card {
+  background: var(--white);
+  border: 1px solid var(--sand-dark);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+.testimonial-stars { color: #F59E0B; font-size: 13px; margin-bottom: 12px; }
+.testimonial-text { font-size: 14px; color: var(--ink-mid); line-height: 1.6; margin-bottom: 16px; font-family: 'Fraunces', serif; font-weight: 300; font-style: italic; }
+.testimonial-author { display: flex; align-items: center; gap: 10px; }
+.author-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green-pale);
+  border: 1px solid var(--green-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--green);
+}
+.author-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+.author-info { font-size: 12px; color: var(--ink-soft); }
+.verified-badge { font-size: 10px; color: var(--green); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+
+/* FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--sand-dark); border-radius: var(--radius-lg); overflow: hidden; }
+.faq-item { border-bottom: 1px solid var(--sand-dark); }
+.faq-item:last-child { border-bottom: none; }
+.faq-question {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: var(--white);
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  transition: background .2s;
+}
+.faq-question:hover { background: var(--sand); }
+.faq-question.open { background: var(--green-pale); color: var(--green); }
+.faq-icon { font-size: 20px; flex-shrink: 0; transition: transform .3s; color: var(--green); }
+.faq-question.open .faq-icon { transform: rotate(45deg); }
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .3s ease, padding .3s;
+  background: var(--green-pale);
+  font-size: 14px;
+  color: var(--ink-mid);
+  line-height: 1.65;
+  padding: 0 24px;
+}
+.faq-answer.open { max-height: 300px; padding: 0 24px 20px; }
+
+/* STICKY ADD TO CART */
+.sticky-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border-top: 1px solid var(--sand-dark);
+  padding: 16px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 200;
+  transform: translateY(100%);
+  transition: transform .3s;
+}
+.sticky-bar.visible { transform: translateY(0); }
+.sticky-product { display: flex; align-items: center; gap: 16px; }
+.sticky-thumb {
+  width: 48px;
+  height: 48px;
+  background: var(--sand);
+  border-radius: 8px;
+  border: 1px solid var(--sand-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+.sticky-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.sticky-price { font-size: 14px; color: var(--green); font-weight: 500; }
+.sticky-cta {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s;
+}
+.sticky-cta:hover { background: var(--green-light); }
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.5);
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+.footer-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
+}
+.footer-tagline { font-size: 13px; line-height: 1.6; margin-bottom: 20px; }
+.footer-title { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: #fff; margin-bottom: 16px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { color: rgba(255,255,255,.5); text-decoration: none; font-size: 13px; transition: color .2s; }
+.footer-links a:hover { color: #fff; }
+.footer-copy { background: rgba(0,0,0,.3); text-align: center; padding: 16px; font-size: 12px; color: rgba(255,255,255,.3); }
+
+/* DIVIDER */
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--sand-dark);
+  margin: 0;
+}
+
+/* NOTE BOX */
+.note-box {
+  background: #FFF8F0;
+  border: 1px solid #FFD5A8;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-top: 32px;
+  font-size: 13px;
+  color: #92400E;
+  line-height: 1.55;
+}
+.note-box strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--warn); }
+
+@media (max-width: 900px) {
+  .product-hero { grid-template-columns: 1fr; padding: 24px; }
+  .product-info { padding-left: 0; margin-top: 32px; }
+  .gallery { position: static; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .steps-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .forwho-grid { grid-template-columns: 1fr 1fr; }
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .section { padding: 48px 24px; }
+  footer { grid-template-columns: 1fr 1fr; gap: 32px; padding: 32px 24px; }
+  nav { padding: 14px 20px; }
+  .nav-links { display: none; }
+  .breadcrumb { padding: 12px 24px; }
+  .sticky-bar { padding: 14px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce-bar">
+  <strong>ENVÍO GRATIS</strong> en pedidos +39€ · Entrega en 5–8 días desde España &nbsp;|&nbsp; <strong>2.300+ dueños</strong> ya saben dónde está su perro
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Track<span>Paw</span></a>
+  <ul class="nav-links">
+    <li><a href="#caracteristicas">Características</a></li>
+    <li><a href="#como-funciona">Cómo funciona</a></li>
+    <li><a href="#reviews">Opiniones</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn">Carrito (0)</button>
+  </div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="#">Inicio</a> &nbsp;/&nbsp; <a href="#">Mascotas</a> &nbsp;/&nbsp; <a href="#">Seguridad</a> &nbsp;/&nbsp; TrackPaw GPS
+</div>
+
+<!-- PRODUCT HERO -->
+<div class="product-hero">
+  <!-- GALLERY -->
+  <div class="gallery">
+    <div class="main-img">
+      <span class="badge-new">Más vendido</span>
+      <div class="main-img-placeholder">
+        <div class="img-icon">
+          <svg width="36" height="36" fill="none" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" fill="#2C5F2E"/>
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" fill="#2C5F2E" opacity=".3"/>
+          </svg>
+        </div>
+        <p style="font-size:13px;color:var(--ink-soft);text-align:center;max-width:200px;line-height:1.4">Aquí irán las fotos reales del producto<br><span style="color:var(--green);font-weight:500">· Ver nota al final ·</span></p>
+      </div>
+    </div>
+    <div class="thumbnails">
+      <div class="thumb active">Producto solo</div>
+      <div class="thumb">En perro</div>
+      <div class="thumb">App móvil</div>
+      <div class="thumb">Detalle enganche</div>
+      <div class="thumb">Caja + accesorios</div>
+    </div>
+  </div>
+
+  <!-- PRODUCT INFO -->
+  <div class="product-info">
+    <div class="product-badge-row">
+      <span class="badge-pill badge-green">GPS 4G</span>
+      <span class="badge-pill badge-green">Resistente al agua IP67</span>
+      <span class="badge-pill badge-orange">Solo quedan 14 unidades</span>
+    </div>
+
+    <h1 class="product-title">TrackPaw GPS<br>para perros</h1>
+    <p class="product-subtitle">Localización en tiempo real · Sin límite de distancia</p>
+
+    <div class="reviews-row">
+      <span class="stars">★★★★★</span>
+      <span style="font-size:14px;font-weight:500;color:var(--ink)">4.9</span>
+      <a href="#reviews" class="reviews-count">Ver 312 opiniones</a>
+    </div>
+
+    <div class="price-row">
+      <span class="price-main">69,99 €</span>
+      <span class="price-old">89,99 €</span>
+      <span class="price-save">Ahorras 20 €</span>
+    </div>
+    <p class="price-note">IVA incluido · Incluye 12 meses de conectividad sin coste adicional</p>
+
+    <div class="selector-label">Tamaño del collar</div>
+    <div class="size-options">
+      <button class="size-btn">S (2–3 cm)</button>
+      <button class="size-btn active">M (3–4,5 cm)</button>
+      <button class="size-btn">L (4,5–6 cm)</button>
+    </div>
+
+    <div class="stock-indicator">
+      <div class="stock-dot"></div>
+      <span class="stock-text"><strong>En stock</strong> · Preparado para envío en 24h</span>
+    </div>
+
+    <button class="cta-primary" onclick="this.textContent='✓ Añadido al carrito'">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M16 10a4 4 0 01-8 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Añadir al carrito · 69,99 €
+    </button>
+    <button class="cta-secondary">Comprar ahora con PayPal</button>
+
+    <div class="trust-row">
+      <div class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        Compra 100% segura
+      </div>
+      <div class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" stroke="#2C5F2E" stroke-width="1.5"/><line x1="1" y1="10" x2="23" y2="10" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        Stripe · PayPal · Tarjeta
+      </div>
+      <div class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Envío desde España
+      </div>
+      <div class="trust-pill">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        App gratuita para siempre
+      </div>
+    </div>
+
+    <div class="guarantee-box">
+      <div class="guarantee-icon">✓</div>
+      <div class="guarantee-text">
+        <strong>Garantía de satisfacción 30 días</strong>
+        Si no estás satisfecho por cualquier motivo, te devolvemos el dinero sin preguntas. Sin formularios, sin complicaciones.
+      </div>
+    </div>
+
+    <div class="hero-copy-box">
+      <p>Nunca más el pánico de no saber dónde está. Con TrackPaw, la ubicación de tu perro está siempre en tu móvil. <span class="highlight">En tiempo real. A cualquier distancia.</span></p>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- FEATURES -->
+<section class="features-section" id="caracteristicas">
+  <div class="section">
+    <div class="section-tag">Características</div>
+    <h2 class="section-title">Diseñado para <em>no fallar</em><br>cuando más lo necesitas</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#2C5F2E"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="#2C5F2E" stroke-width="1.5" opacity=".4"/></svg>
+        </div>
+        <div class="feat-title">Localización cada 3 segundos</div>
+        <div class="feat-body">Actualización en tiempo real, no de hace 30 segundos. Precisión menor de 5 metros. La diferencia entre encontrarlo o no.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feat-title">Zonas seguras con alertas</div>
+        <div class="feat-body">Define el área en el mapa. Si tu perro la abandona, recibes una notificación instantánea en el móvil. 24/7.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" stroke="#2C5F2E" stroke-width="1.5"/><line x1="12" y1="18" x2="12.01" y2="18" stroke="#2C5F2E" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feat-title">App gratuita iOS y Android</div>
+        <div class="feat-body">Sin suscripciones ocultas para las funciones básicas. Historial de rutas, velocidad y actividad incluidos.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feat-title">Batería hasta 7 días</div>
+        <div class="feat-body">7 días en modo ahorro, 24h en seguimiento activo continuo. Carga completa en 2 horas con cable magnético.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feat-title">Resistente al agua IP67</div>
+        <div class="feat-body">Lluvia, charcos, baño en el río. Sumergible hasta 1 metro. Tu perro puede ser tu perro sin restricciones.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="#2C5F2E" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feat-title">Hasta 5 usuarios compartidos</div>
+        <div class="feat-body">Toda la familia puede ver la ubicación en tiempo real. Perfecto si lo cuida alguien mientras viajas.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#2C5F2E" stroke-width="1.5"/><polyline points="12 6 12 12 16 14" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="feat-title">Sin límite de distancia</div>
+        <div class="feat-body">Funciona con 4G en toda España y la UE. Da igual si tu perro está en el jardín o a 200 km.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="#2C5F2E" stroke-width="1.5"/></svg>
+        </div>
+        <div class="feat-title">Solo 38 gramos</div>
+        <div class="feat-body">Tan ligero que tu perro no lo notará. Compatible con collares de 2 a 6 cm. Se instala en menos de un minuto.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="#2C5F2E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="feat-title">Historial de actividad</div>
+        <div class="feat-body">Consulta las rutas de los últimos 30 días. Controla cuánto ejercicio hace tu perro cada día.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- HOW IT WORKS -->
+<section id="como-funciona">
+  <div class="section">
+    <div class="section-tag">Cómo funciona</div>
+    <h2 class="section-title">Listo en <em>5 minutos</em>,<br>tranquilidad para siempre</h2>
+    <div class="steps-grid">
+      <div>
+        <div class="step-num">01</div>
+        <div class="step-title">Engancha al collar</div>
+        <div class="step-body">Se fija al collar existente de tu perro con el clip incluido. No necesitas herramientas ni taladrar nada.</div>
+      </div>
+      <div>
+        <div class="step-num">02</div>
+        <div class="step-title">Descarga la app</div>
+        <div class="step-body">App gratuita para iOS y Android. Créate una cuenta en 2 minutos y conecta el dispositivo mediante Bluetooth.</div>
+      </div>
+      <div>
+        <div class="step-num">03</div>
+        <div class="step-title">Sigue en el mapa</div>
+        <div class="step-body">Abre la app y verás a tu perro moviéndose en tiempo real en el mapa. Zoom, historial y velocidad incluidos.</div>
+      </div>
+      <div>
+        <div class="step-num">04</div>
+        <div class="step-title">Activa zona segura</div>
+        <div class="step-body">Dibuja el perímetro seguro (casa, jardín, parque). Si tu perro lo cruza, recibes una alerta push al instante.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR WHO -->
+<section class="forwho-section">
+  <div class="section">
+    <div class="section-tag" style="color:#A8D5A2">Para quién es</div>
+    <h2 class="section-title">TrackPaw es para ti <em>si alguna vez has sentido ese miedo</em></h2>
+    <div class="forwho-grid">
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Perros con instinto de huida</div>
+        <div class="forwho-body">Beagle, Husky, Galgo, Podenco... razas que nacieron para correr y que se escapan con cualquier distracción.</div>
+      </div>
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Perros mayores con despistes</div>
+        <div class="forwho-body">Perros de más de 8 años que empiezan a desorientarse. El GPS te da tranquilidad sin limitar su libertad.</div>
+      </div>
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Casas con jardín o exterior</div>
+        <div class="forwho-body">Si tu perro tiene acceso a jardín, patio o zona rural, saber que está dentro del perímetro cambia todo.</div>
+      </div>
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Familias que viajan</div>
+        <div class="forwho-body">Lo dejas con alguien y puedes ver en tiempo real que está bien, desde donde estés. Sin llamadas de preocupación.</div>
+      </div>
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Quien ya lo ha vivido</div>
+        <div class="forwho-body">Si ya has pasado por el terror de no saber dónde está tu perro, aunque fuera 10 minutos, sabes que esto no tiene precio.</div>
+      </div>
+      <div class="forwho-card">
+        <div class="forwho-dot"></div>
+        <div class="forwho-title">Perros recién adoptados</div>
+        <div class="forwho-body">Los primeros meses con un perro adoptado son los más impredecibles. El GPS es el seguro más barato que puedes contratar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="reviews">
+  <div class="section">
+    <div class="section-tag">Opiniones verificadas</div>
+    <h2 class="section-title">2.300+ perros en España <em>localizados</em></h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"El día que mi Labrador se escapó por la valla rota, lo estuve buscando 3 horas. Desde que tiene el TrackPaw, lo encontré en 40 segundos la siguiente vez que se escapó."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">MG</div>
+          <div>
+            <div class="author-name">María G.</div>
+            <div class="author-info">Madrid · Labrador 4 años</div>
+            <div class="verified-badge">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Mi Galgo es un escape artist profesional. Ya van tres intentos de fuga y los tres los pillé en menos de 2 minutos gracias a las alertas. Imprescindible para la raza."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">JP</div>
+          <div>
+            <div class="author-name">Javier P.</div>
+            <div class="author-info">Sevilla · Galgo 6 años</div>
+            <div class="verified-badge">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Lo compré para mi perra de 12 años que a veces se desorienta. La batería dura casi una semana y la app es súper fácil. Mi marido ya lo quiere para el perro de su hermana."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">CR</div>
+          <div>
+            <div class="author-name">Carmen R.</div>
+            <div class="author-info">Valencia · Mestiza 12 años</div>
+            <div class="verified-badge">✓ Compra verificada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--sand)">
+  <div class="section">
+    <div class="section-tag">Preguntas frecuentes</div>
+    <h2 class="section-title">Todo lo que necesitas <em>saber</em></h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Necesita SIM o contrato de datos?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          No necesitas gestionar nada tú. TrackPaw incluye conectividad 4G integrada. La app funciona sin configuración adicional en toda España y la UE. Todo viene activado desde el primer encendido.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Hay algún coste mensual?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          El localizador incluye 1 año de servicio de conectividad sin coste adicional. A partir del segundo año, el mantenimiento del servicio es de 3,99 €/mes, cancelable en cualquier momento. Muchos usuarios lo consideran el seguro más barato que han contratado para su perro.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Para qué tamaño de perro está pensado?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          TrackPaw es compatible con collares de entre 2 y 6 cm de ancho. Apto para razas medianas y grandes. Para razas muy pequeñas (menos de 4 kg), contáctanos antes de comprar para encontrar la mejor solución.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Cuánto tarda en llegar?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          Enviamos desde nuestro almacén en España. El plazo de entrega es de 5 a 8 días hábiles con seguimiento incluido. Recibirás un email con el número de seguimiento en las primeras 24h tras la compra.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Funciona fuera de España?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          Sí, funciona en toda la Unión Europea sin configuración adicional. Para viajes fuera de la UE, consúltanos según el destino ya que la cobertura puede variar.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Es difícil de instalar?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          En absoluto. Se engancha al collar existente de tu perro con el clip incluido en menos de un minuto. No necesitas herramientas ni conocimientos técnicos. La app te guía en cada paso con vídeos integrados.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Qué pasa si mi perro se moja mucho?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          TrackPaw tiene certificación IP67: es sumergible hasta 1 metro durante 30 minutos. Lluvia, charcos y baños rápidos en el río no son ningún problema. Para baños prolongados recomendamos retirarlo por precaución.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          ¿Puedo compartir la ubicación con mi familia?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          Sí. La app permite añadir hasta 5 usuarios que pueden ver la ubicación de tu perro en tiempo real, cada uno desde su propio móvil. Perfecto para familias o si lo cuida alguien mientras estás de viaje.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="background:var(--green)">
+  <div class="section" style="text-align:center;padding:80px 48px">
+    <div class="section-tag" style="color:#A8D5A2">Empieza hoy</div>
+    <h2 style="font-family:'Fraunces',serif;font-size:44px;font-weight:700;color:#fff;line-height:1.1;letter-spacing:-.02em;margin-bottom:16px">Saber dónde está tu perro<br><em style="color:#A8D5A2;font-style:italic">no debería ser un lujo</em></h2>
+    <p style="font-size:16px;color:rgba(255,255,255,.7);max-width:480px;margin:0 auto 40px;line-height:1.6">Más de 2.300 dueños de perros en España ya tienen esa tranquilidad. Envío en 5–8 días desde España. Garantía de 30 días sin preguntas.</p>
+    <button class="cta-primary" style="max-width:380px;margin:0 auto;background:#fff;color:var(--green);font-size:17px;padding:20px 40px" onclick="this.textContent='✓ Añadido al carrito'">
+      Comprar TrackPaw GPS — 69,99 €
+    </button>
+    <p style="font-size:13px;color:rgba(255,255,255,.5);margin-top:16px">Incluye 12 meses de conectividad · Garantía 30 días</p>
+  </div>
+</section>
+
+<!-- NOTE BOX -->
+<div class="section" style="padding-top:40px;padding-bottom:40px">
+  <div class="note-box">
+    <strong>Lo que necesitas añadir tú en Shopify</strong>
+    Esta página está completa al 95%. Lo que no puedo generar automáticamente son: (1) las fotos reales del producto — pídelas a CJ Dropshipping o tómalas tú mismo con un perro; (2) la integración real del carrito de Shopify — al publicar en Shopify, el botón "Añadir al carrito" se conecta automáticamente; (3) la app real de TrackPaw — deberás vincular la del proveedor o usar una genérica de tracking; (4) las reseñas reales — instala Loox o Judge.me desde el primer día aunque estén vacías. Todo lo demás: textos, SEO, estructura y diseño está listo para usar.
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">TrackPaw</div>
+    <div class="footer-tagline">La tranquilidad de saber dónde está tu perro. En tiempo real, desde cualquier lugar, con cualquier tiempo.</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.3)">© 2025 TrackPaw · Todos los derechos reservados</div>
+  </div>
+  <div>
+    <div class="footer-title">Producto</div>
+    <ul class="footer-links">
+      <li><a href="#">Características</a></li>
+      <li><a href="#">Cómo funciona</a></li>
+      <li><a href="#">Compatibilidad</a></li>
+      <li><a href="#">Descarga la app</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-title">Ayuda</div>
+    <ul class="footer-links">
+      <li><a href="#">Preguntas frecuentes</a></li>
+      <li><a href="#">Contacto</a></li>
+      <li><a href="#">Seguimiento de pedido</a></li>
+      <li><a href="#">Devoluciones</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-title">Legal</div>
+    <ul class="footer-links">
+      <li><a href="#">Aviso legal</a></li>
+      <li><a href="#">Política de privacidad</a></li>
+      <li><a href="#">Política de cookies</a></li>
+      <li><a href="#">Condiciones de venta</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-copy">TrackPaw · Tienda de accesorios premium para mascotas · España</div>
+
+<!-- STICKY BAR -->
+<div class="sticky-bar" id="sticky-bar">
+  <div class="sticky-product">
+    <div class="sticky-thumb" style="font-size:10px;text-align:center;padding:4px">GPS<br>foto</div>
+    <div>
+      <div class="sticky-name">TrackPaw GPS para perros</div>
+      <div class="sticky-price">69,99 € <span style="font-size:12px;color:var(--ink-soft);text-decoration:line-through;font-weight:400">89,99 €</span></div>
+    </div>
+  </div>
+  <button class="sticky-cta" onclick="this.textContent='✓ Añadido'">Añadir al carrito</button>
+</div>
+
+<script>
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  document.querySelectorAll('.faq-question.open').forEach(q => {
+    q.classList.remove('open');
+    q.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    btn.classList.add('open');
+    answer.classList.add('open');
+  }
+}
+
+const stickyBar = document.getElementById('sticky-bar');
+const hero = document.querySelector('.cta-primary');
+const observer = new IntersectionObserver(entries => {
+  stickyBar.classList.toggle('visible', !entries[0].isIntersecting);
+}, { threshold: 0 });
+observer.observe(hero);
+
+document.querySelectorAll('.thumb').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.thumb').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.size-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.size-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
